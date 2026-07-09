@@ -20,6 +20,22 @@ from agent_core import build_system_prompt, chat, summarize_call
 from call_channel import get_channel, SimulatedCallChannel, CallOutcome
 
 
+def _sounds_like_end_call(text: str) -> bool:
+    """Whisper often mishears 'call' as a rhyming word ('coal', 'coil') over
+    a mic. Instead of exact phrase matching, check for an ending verb near
+    anything that sounds like 'call'."""
+    t = text.lower()
+    end_words = ('end', 'stop', 'cut', 'hang up', 'goodbye', 'bye')
+    call_words = ('call', 'coal', 'coil', 'cal ', 'code')
+    has_end = any(w in t for w in end_words)
+    has_call = any(w in t for w in call_words)
+    return has_end and has_call
+
+
+def _sounds_like_glitch(text: str) -> bool:
+    return 'glitch' in text.lower()
+
+
 def run_call(path, lead_id, forced_outcome=None):
     config = load_config(path)
     lead = get_lead_by_id(path, lead_id)
@@ -73,9 +89,9 @@ def run_call(path, lead_id, forced_outcome=None):
         user_input = channel.listen()
         stripped = user_input.strip().lower().strip('.,!? ')
 
-        if stripped in ('/end', 'end call', 'end the call', 'hang up', 'goodbye'):
+        if stripped in ('/end',) or _sounds_like_end_call(stripped):
             break
-        if stripped in ('/glitch', 'glitch'):
+        if stripped in ('/glitch',) or _sounds_like_glitch(stripped):
             disconnected = True
             break
 
