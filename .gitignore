@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+
+# leads_crm.xlsx is intentionally NOT ignored -- it's the demo data
+# but if you later put real customer phone numbers/emails in it,
+# add it here instead and keep a leads_crm_template.xlsx with dummy data.
